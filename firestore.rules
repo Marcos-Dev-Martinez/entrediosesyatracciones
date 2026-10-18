@@ -16,10 +16,96 @@ rules_version = '2';
 //
 // Si algún otro archivo del proyecto usa otra colección, habrá que
 // añadirla aquí: lo que no esté declarado queda bloqueado.
+//
+// OJO: el navegador NO es de fiar. Cualquiera puede abrir la consola y
+// escribir en Firestore saltándose el juego, así que lo que aquí no se
+// compruebe se puede falsear.
+//
+// 18/10/2026: se endurecen «resultados» y «usuarios». Antes, sin iniciar
+// sesión se podía escribir con CUALQUIER uid (también el de otra persona) y
+// poner como nombre o como foto cualquier cosa, incluido código que el
+// ranking acababa ejecutando en el navegador de los demás.
 // ─────────────────────────────────────────────────────────────────────────
 
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // ── FUNCIONES DE AYUDA ──────────────────────────────────────────────
+
+    // Foto de perfil: o no hay (null) o es una foto de Google
+    // (https://lh3.googleusercontent.com/…). Nada de imágenes de otras
+    // webs, ni "javascript:", ni HTML.
+    function fotoValida(url) {
+      return url == null
+        || (url is string
+            && url.size() <= 512
+            && url.matches('^https://[A-Za-z0-9.-]+[.]googleusercontent[.]com/.*$'));
+    }
+
+    // ¿Quien escribe es el dueño de ese userId?
+    //  - Con sesión de Google: solo puede escribir con SU uid.
+    //  - Sin sesión: solo ids anónimos, que empiezan por "anon_". Los uid
+    //    de Google no llevan "_", así que nunca encajan aquí: el uid de una
+    //    cuenta de Google ya NO se puede usar sin haber iniciado sesión.
+    function esDueno(userId) {
+      return (request.auth != null && request.auth.uid == userId)
+        || (request.auth == null && userId.matches('^anon_[A-Za-z0-9]{4,64}$'));
+    }
+
+    // "AAAA-MM-DD" → la medianoche (UTC) de ese día.
+    function diaComoFecha(dia) {
+      let p = dia.split('-');
+      return timestamp.date(int(p[0]), int(p[1]), int(p[2]));
+    }
+
+    // La fecha tiene que ser "hoy". El juego calcula el día con el reloj
+    // del móvil de cada jugador, que puede estar en cualquier zona horaria
+    // (de UTC−12 a UTC+14). Por eso el margen va de 37 horas atrás a 15
+    // horas adelante respecto a la hora del servidor: cubre a todo el mundo
+    // y no deja sembrar resultados de otros días.
+    function fechaDeHoy(dia) {
+      return dia is string
+        && dia.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && diaComoFecha(dia) > request.time - duration.value(37, 'h')
+        && diaComoFecha(dia) < request.time + duration.value(15, 'h');
+    }
+
+    // Una partida bien formada, de su dueño y de hoy.
+    function resultadoValido(resultadoId) {
+      let d = request.resource.data;
+      return d.keys().hasAll(
+               ['userId', 'nickname', 'photoURL', 'date',
+                'won', 'attempts', 'streak', 'emojis', 'ts'])
+        && d.keys().hasOnly(
+               ['userId', 'nickname', 'photoURL', 'date',
+                'won', 'attempts', 'streak', 'emojis', 'ts'])
+        && d.userId is string
+        && d.userId.size() <= 128
+        && esDueno(d.userId)
+        && fechaDeHoy(d.date)
+        && resultadoId == d.date + '_' + d.userId
+        && d.won is bool
+        && d.attempts is int
+        && d.attempts >= 1
+        && d.attempts <= 6
+        && d.streak is int
+        && d.streak >= 0
+        && d.streak <= 5000
+        && d.nickname is string
+        && d.nickname.size() >= 1
+        && d.nickname.size() <= 40
+        && fotoValida(d.photoURL)
+        // Sin sesión no hay nombre ni foto de Google: el juego guarda
+        // "Anónimo" y sin foto, y aquí se exige. Así nadie sin cuenta puede
+        // ponerse el nombre de otro en el ranking.
+        && (request.auth != null
+            || (d.nickname == 'Anónimo' && d.photoURL == null))
+        && d.emojis is string
+        && d.emojis.size() <= 600
+        // La hora la pone el servidor (serverTimestamp() en el juego), no
+        // el navegador: así nadie puede "llegar antes" en los desempates.
+        && d.ts == request.time;
+    }
 
     // ── USUARIOS ────────────────────────────────────────────────────────
     // Solo existen para quien entra con Google. Cada uno es dueño del suyo:
@@ -35,6 +121,9 @@ service cloud.firestore {
              ['uid', 'displayName', 'photoURL', 'streak',
               'lastPlayedDay', 'totalPlayed', 'totalWins'])
         && request.resource.data.uid == uid
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 200
+        && fotoValida(request.resource.data.photoURL)
         && request.resource.data.streak is int
         && request.resource.data.streak >= 0
         && request.resource.data.streak <= 5000
@@ -46,36 +135,24 @@ service cloud.firestore {
 
     // ── RESULTADOS ──────────────────────────────────────────────────────
     // Una partida por jugador y día. El identificador del documento es
-    // "AAAA-MM-DD_uid", y aquí se exige que coincida con los datos: así
-    // nadie puede sembrar documentos sueltos por la colección.
+    // "AAAA-MM-DD_uid", y se exige que coincida con los datos: así nadie
+    // puede sembrar documentos sueltos por la colección.
     //
-    // Los jugadores anónimos también escriben aquí (su uid empieza por
-    // "anon_"), así que no se puede exigir login. A quien SÍ entra con
-    // Google se le exige que el uid coincida con su cuenta, de modo que
-    // no pueda hacerse pasar por otro.
+    // Todo el mundo puede leerlos: es el ranking público.
     match /resultados/{resultadoId} {
 
       allow read: if true;
 
-      allow create, update: if
-           resultadoId == request.resource.data.date + '_' + request.resource.data.userId
-        && request.resource.data.keys().hasOnly(
-             ['userId', 'nickname', 'photoURL', 'date',
-              'won', 'attempts', 'streak', 'emojis', 'ts'])
-        && request.resource.data.userId is string
-        && request.resource.data.userId.size() <= 128
-        && request.resource.data.date is string
-        && request.resource.data.date.size() == 10
-        && request.resource.data.won is bool
-        && request.resource.data.attempts is int
-        && request.resource.data.attempts >= 1
-        && request.resource.data.attempts <= 6
-        && request.resource.data.nickname is string
-        && request.resource.data.nickname.size() <= 40
-        && request.resource.data.emojis is string
-        && request.resource.data.emojis.size() <= 600
-        && (request.auth == null
-            || request.auth.uid == request.resource.data.userId);
+      // CREAR: el dueño (ver esDueno), con los datos bien formados.
+      allow create: if resultadoValido(resultadoId);
+
+      // MODIFICAR: solo quien ha iniciado sesión con Google, y sobre su
+      // propia partida. Un anónimo no puede demostrar que una partida
+      // "anon_…" es suya: si se le dejara, cualquiera podría pisar el
+      // resultado de otro anónimo. El juego guarda una sola vez al día.
+      allow update: if resultadoValido(resultadoId)
+        && request.auth != null
+        && resource.data.userId == request.auth.uid;
 
       allow delete: if false;
     }

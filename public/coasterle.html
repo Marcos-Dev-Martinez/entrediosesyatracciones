@@ -1494,8 +1494,16 @@ onAuthStateChanged(auth, async (user) => {
     document.getElementById('userChip').style.display   = 'flex';
     document.getElementById('userName').textContent     = user.displayName?.split(' ')[0] || 'Tú';
     const av = document.getElementById('userAvatar');
-    if (user.photoURL) {
-      av.outerHTML = `<img class="user-avatar" id="userAvatar" src="${user.photoURL}" referrerpolicy="no-referrer">`;
+    if (fotoSegura(user.photoURL)) {
+      // Se crea la imagen con createElement y la dirección se asigna como
+      // propiedad: nunca se mete texto de fuera dentro de HTML.
+      const img = document.createElement('img');
+      img.className = 'user-avatar';
+      img.id = 'userAvatar';
+      img.src = user.photoURL;
+      img.alt = '';
+      img.referrerPolicy = 'no-referrer';
+      av.replaceWith(img);
     } else {
       av.textContent = (user.displayName || 'U')[0].toUpperCase();
     }
@@ -1672,6 +1680,51 @@ let attempts     = 0;
 let gameOver     = false;
 let resultEmojis = [];
 
+// ─── SEGURIDAD: datos que vienen de Firestore ────────────────────
+// El ranking enseña lo que otros jugadores han guardado, y cualquiera
+// puede escribir en Firestore desde la consola del navegador. Así que
+// NADA de lo que llega de ahí se mete en innerHTML: los textos van con
+// textContent y los números se pasan por Number().
+//
+// Antes, un nombre como <img src=x onerror=…> se ejecutaba en el
+// navegador de todos los que abrían Coasterle ese día (XSS almacenado).
+// Corregido el 18/10/2026. Las reglas de Firestore también lo frenan ahora,
+// pero esto protege además de los datos antiguos que ya estén guardados.
+
+// Solo fotos de perfil de Google (https://lh3.googleusercontent.com/…).
+function fotoSegura(url) {
+  return typeof url === 'string'
+    && url.length <= 512
+    && /^https:\/\/[a-z0-9.-]+\.googleusercontent\.com\//i.test(url);
+}
+
+// Un número entero entre min y max, o null si no lo es.
+function enteroEntre(v, min, max) {
+  const n = Number(v);
+  return Number.isInteger(n) && n >= min && n <= max ? n : null;
+}
+
+// Crea un elemento con clase y texto (el texto siempre como texto).
+function el(tag, className, texto) {
+  const e = document.createElement(tag);
+  if (className) e.className = className;
+  if (texto !== undefined) e.textContent = texto;
+  return e;
+}
+
+// Aviso visible (y que lee el lector de pantalla) encima del ranking.
+function avisoRanking(texto) {
+  let aviso = document.getElementById('rankingAviso');
+  if (!aviso) {
+    aviso = el('p', 'ranking-empty');
+    aviso.id = 'rankingAviso';
+    aviso.setAttribute('role', 'status');
+    const lista = document.getElementById('rankingList');
+    lista.parentNode.insertBefore(aviso, lista);
+  }
+  aviso.textContent = texto;
+}
+
 // ─── ID de usuario — usa Google uid si está logado, si no uid anónimo ───
 function getUserId() {
   if (currentUser) return currentUser.uid;
@@ -1821,24 +1874,46 @@ async function loadRanking() {
       list.innerHTML = '<div class="ranking-empty">Sé el primero en aparecer aquí hoy 🎯</div>';
       return;
     }
-    list.innerHTML = '';
+    list.textContent = '';
     const medals = ['gold','silver','bronze'];
     snap.docs.forEach((d, i) => {
       const r    = d.data();
       const isMe = r.userId === myUid;
-      const row  = document.createElement('div');
-      row.className = 'ranking-row' + (isMe ? ' me' : '');
-      const posClass = medals[i] || '';
-      const avatarHtml = r.photoURL
-        ? `<img class="user-avatar" src="${r.photoURL}" referrerpolicy="no-referrer" style="width:24px;height:24px;">`
-        : `<div class="user-avatar-placeholder" style="width:24px;height:24px;font-size:10px;">${(r.nickname||'?')[0].toUpperCase()}</div>`;
-      row.innerHTML = `
-        <div class="rank-pos ${posClass}">${i+1}</div>
-        ${avatarHtml}
-        <div class="rank-name">${r.nickname}${isMe ? ' <span style="font-size:10px;color:var(--blue);">(tú)</span>' : ''}</div>
-        ${r.streak >= 2 ? `<div class="rank-streak">🔥${r.streak}</div>` : ''}
-        <div class="rank-attempts">${r.attempts}/${MAX_ATTEMPTS}</div>
-      `;
+      // Todo lo que viene de Firestore se trata como texto (ver arriba).
+      const nombre   = (typeof r.nickname === 'string' && r.nickname.trim())
+                       ? r.nickname.trim().slice(0, 40) : 'Anónimo';
+      const intentos = enteroEntre(r.attempts, 1, MAX_ATTEMPTS);
+      const racha    = enteroEntre(r.streak, 0, 5000);
+
+      const row = el('div', 'ranking-row' + (isMe ? ' me' : ''));
+      row.appendChild(el('div', 'rank-pos ' + (medals[i] || ''), String(i + 1)));
+
+      let avatar;
+      if (fotoSegura(r.photoURL)) {
+        avatar = el('img', 'user-avatar');
+        avatar.src = r.photoURL;
+        avatar.alt = '';
+        avatar.referrerPolicy = 'no-referrer';
+        avatar.style.width = avatar.style.height = '24px';
+      } else {
+        avatar = el('div', 'user-avatar-placeholder', nombre[0].toUpperCase());
+        avatar.style.width = avatar.style.height = '24px';
+        avatar.style.fontSize = '10px';
+        avatar.setAttribute('aria-hidden', 'true');
+      }
+      row.appendChild(avatar);
+
+      const nameCell = el('div', 'rank-name', nombre);
+      if (isMe) {
+        const tu = el('span', '', ' (tú)');
+        tu.style.fontSize = '10px';
+        tu.style.color = 'var(--blue)';
+        nameCell.appendChild(tu);
+      }
+      row.appendChild(nameCell);
+
+      if (racha !== null && racha >= 2) row.appendChild(el('div', 'rank-streak', '🔥' + racha));
+      row.appendChild(el('div', 'rank-attempts', (intentos ?? '?') + '/' + MAX_ATTEMPTS));
       list.appendChild(row);
     });
   } catch(e) {
@@ -1851,28 +1926,32 @@ async function loadGlobalStats() {
     const snap = await getDoc(doc(db, 'stats_diarias', TODAY));
     if (!snap.exists()) return;
     const d = snap.data();
-    const pct = d.total > 0 ? Math.round((d.wins / d.total) * 100) : 0;
-    const avg = d.wins > 0 ? (d.totalAttempts / d.total).toFixed(1) : '—';
-    document.getElementById('gsTotal').textContent = d.total;
+    // Números de Firestore: se comprueban antes de usarlos (ver arriba).
+    const total         = enteroEntre(d.total, 0, 1e9) ?? 0;
+    const wins          = enteroEntre(d.wins, 0, 1e9) ?? 0;
+    const totalAttempts = enteroEntre(d.totalAttempts, 0, 1e10) ?? 0;
+    const pct = total > 0 ? Math.round((wins / total) * 100) : 0;
+    const avg = wins > 0 ? (totalAttempts / total).toFixed(1) : '—';
+    document.getElementById('gsTotal').textContent = total;
     document.getElementById('gsWinPct').textContent = pct + '%';
     document.getElementById('gsAvg').textContent = avg;
 
     // Distribución
     const bars = document.getElementById('distribBars');
-    bars.innerHTML = '';
-    const dist = d.dist || {};
-    const maxVal = Math.max(...Object.values(dist), 1);
-    for (let i = 1; i <= 6; i++) {
-      const val = dist[i] || 0;
-      const pctBar = Math.round((val / maxVal) * 100);
-      bars.innerHTML += `
-        <div class="distrib-row">
-          <div class="distrib-label">${i}</div>
-          <div class="distrib-bar-wrap">
-            <div class="distrib-bar" style="width:${pctBar}%">${val > 0 ? val : ''}</div>
-          </div>
-        </div>`;
-    }
+    bars.textContent = '';
+    const dist = (d.dist && typeof d.dist === 'object') ? d.dist : {};
+    const vals = [1, 2, 3, 4, 5, 6].map(i => enteroEntre(dist[i], 0, 1e9) ?? 0);
+    const maxVal = Math.max(...vals, 1);
+    vals.forEach((val, idx) => {
+      const fila = el('div', 'distrib-row');
+      fila.appendChild(el('div', 'distrib-label', String(idx + 1)));
+      const wrap = el('div', 'distrib-bar-wrap');
+      const barra = el('div', 'distrib-bar', val > 0 ? String(val) : '');
+      barra.style.width = Math.round((val / maxVal) * 100) + '%';
+      wrap.appendChild(barra);
+      fila.appendChild(wrap);
+      bars.appendChild(fila);
+    });
   } catch(e) { /* silencioso */ }
 }
 
@@ -2053,11 +2132,7 @@ function showNicknameModal(won) {
   // Guardar con Google (ya logado)
   document.getElementById('modalSubmitBtn').onclick = async () => {
     modal.classList.remove('show');
-    await saveResultToFirestore(won, attempts, resultEmojis.join('\n'));
-    await loadRanking();
-    await loadGlobalStats();
-    const streak = parseInt(document.getElementById('streakNum').textContent) || 0;
-    checkMilestone(streak);
+    await guardarYRefrescar(won);
   };
 
   // Cerrar sin guardar (logado)
@@ -2068,12 +2143,28 @@ function showNicknameModal(won) {
   // Guardar anónimo
   document.getElementById('modalSkip').onclick = async () => {
     modal.classList.remove('show');
+    await guardarYRefrescar(won);
+  };
+}
+
+// Guarda el resultado y refresca ranking y estadísticas. Si Firestore lo
+// rechaza (por ejemplo, porque esa partida ya estaba guardada), se avisa
+// en vez de quedarse callado, y el ranking se carga igualmente.
+async function guardarYRefrescar(won) {
+  let guardado = true;
+  try {
     await saveResultToFirestore(won, attempts, resultEmojis.join('\n'));
-    await loadRanking();
-    await loadGlobalStats();
+  } catch (e) {
+    guardado = false;
+    console.error('[coasterle] no se pudo guardar el resultado:', e);
+    avisoRanking('No se ha podido guardar tu resultado. Si ya lo habías guardado hoy, sigue en el ranking.');
+  }
+  await loadRanking();
+  await loadGlobalStats();
+  if (guardado) {
     const streak = parseInt(document.getElementById('streakNum').textContent) || 0;
     checkMilestone(streak);
-  };
+  }
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────
