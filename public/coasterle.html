@@ -2199,7 +2199,7 @@ function buildResultText() {
   const header = `🎢 COASTERLE — ${now.getDate()}/${now.getMonth()+1}/${now.getFullYear()}`;
   const result = won ? `✅ ${attempts}/${MAX_ATTEMPTS}` : `❌ X/${MAX_ATTEMPTS}`;
   const body   = resultEmojis.join('\n');
-  const footer = '👉 entrediosesyatracciones.com';
+  const footer = '👉 quiz-entrediosesyatracciones.web.app';
   return `${header}\n${result}\n${streakLine}\n${body}\n\n${footer}`;
 }
 
@@ -2220,7 +2220,7 @@ window.shareResult = function() {
 window.shareStreak = function() {
   const streak = parseInt(document.getElementById('streakNum').textContent) || 0;
   const name   = currentUser?.displayName?.split(' ')[0] || 'Yo';
-  const text   = `🔥 ¡${name} lleva ${streak} días seguidos jugando al Coasterle!\n\n¿Eres capaz de adivinar la atracción del día?\n👉 entrediosesyatracciones.com`;
+  const text   = `🔥 ¡${name} lleva ${streak} días seguidos jugando al Coasterle!\n\n¿Eres capaz de adivinar la atracción del día?\n👉 quiz-entrediosesyatracciones.web.app`;
   window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
 };
 
@@ -2250,7 +2250,7 @@ window.shareMilestoneWhatsApp = function() {
   const streak = document.getElementById('milestoneNum').textContent;
   const m      = MILESTONES[parseInt(streak)];
   const name   = currentUser?.displayName?.split(' ')[0] || 'Yo';
-  const text   = `${m?.emoji || '🔥'} ¡${name} lleva ${streak} días seguidos jugando al Coasterle!\n\n${m?.msg || ''}\n\n¿Puedes superarme?\n👉 entrediosesyatracciones.com`;
+  const text   = `${m?.emoji || '🔥'} ¡${name} lleva ${streak} días seguidos jugando al Coasterle!\n\n${m?.msg || ''}\n\n¿Puedes superarme?\n👉 quiz-entrediosesyatracciones.web.app`;
   document.getElementById('milestoneModal').classList.remove('show');
   window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
 };
@@ -2259,7 +2259,7 @@ window.shareMilestoneOther = function() {
   const streak = document.getElementById('milestoneNum').textContent;
   const m      = MILESTONES[parseInt(streak)];
   const name   = currentUser?.displayName?.split(' ')[0] || 'Yo';
-  const text   = `${m?.emoji || '🔥'} ¡${name} lleva ${streak} días seguidos jugando al Coasterle!\n\n${m?.msg || ''}\n\n¿Puedes superarme?\n👉 entrediosesyatracciones.com`;
+  const text   = `${m?.emoji || '🔥'} ¡${name} lleva ${streak} días seguidos jugando al Coasterle!\n\n${m?.msg || ''}\n\n¿Puedes superarme?\n👉 quiz-entrediosesyatracciones.web.app`;
   document.getElementById('milestoneModal').classList.remove('show');
   if (navigator.share) {
     navigator.share({ text });

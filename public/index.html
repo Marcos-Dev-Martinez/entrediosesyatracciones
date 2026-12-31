@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- Cookiebot -->
 <script id="Cookiebot" src="https://consent.cookiebot.com/uc.js" data-cbid="126779b7-8a62-4154-903a-b8de511d8729" data-blockingmode="auto" type="text/javascript"></script>
 <!-- End Cookiebot -->
@@ -16,16 +18,18 @@
   gtag('config', 'G-QKT5CXJMKR');
 </script>
 <!-- End Google Analytics -->
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Quiz Parques — Entre Dioses y Atracciones</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<title>Quiz de Terra Mítica y Parque Warner | Entre Dioses y Atracciones</title>
+<link rel="preload" href="/fonts/syne-800.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face { font-family: 'Syne'; font-weight: 700; font-display: swap; src: url(/fonts/syne-700.woff2) format('woff2'); }
+@font-face { font-family: 'Syne'; font-weight: 800; font-display: swap; src: url(/fonts/syne-800.woff2) format('woff2'); }
+@font-face { font-family: 'Plus Jakarta Sans'; font-weight: 200 800; font-display: swap; src: url(/fonts/plus-jakarta-sans.woff2) format('woff2'); }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
   --blue: #2563EB;
   --blue-light: #3B82F6;
+  --blue-dark: #1D4ED8;
   --blue-dim: rgba(37,99,235,0.12);
   --blue-glow: rgba(37,99,235,0.25);
   --bg: #F8F9FB;
@@ -34,11 +38,11 @@
   --border: rgba(0,0,0,0.08);
   --border-hover: rgba(37,99,235,0.4);
   --text: #0F1117;
-  --text-dim: #6B7280;
-  --text-dimmer: #9CA3AF;
-  --correct: #16A34A;
+  --text-dim: #555D6B;
+  --text-dimmer: #656D7B;
+  --correct: #15803D;
   --correct-bg: #F0FDF4;
-  --wrong: #DC2626;
+  --wrong: #B91C1C;
   --wrong-bg: #FEF2F2;
   --radius: 18px;
   --radius-sm: 12px;
@@ -47,6 +51,13 @@
 }
 
 html { scroll-behavior: smooth; }
+button { font-family: inherit; }
+:focus-visible { outline: 3px solid var(--blue-dark); outline-offset: 3px; }
+.en-oscuro :focus-visible, .site-footer :focus-visible { outline-color: #93C5FD; }
+[tabindex="-1"]:focus { outline: none; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.saltar { position: absolute; left: 16px; top: -80px; z-index: 50; background: var(--text); color: white; font-weight: 700; padding: 12px 20px; border-radius: 0 0 12px 12px; }
+.saltar:focus { top: 0; }
 body {
   font-family: 'Plus Jakarta Sans', sans-serif;
   background: var(--bg);
@@ -196,7 +207,7 @@ body {
   box-shadow: 0 4px 20px var(--blue-glow);
   transition: all 0.2s ease;
 }
-.hero-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 30px var(--blue-glow); background: var(--blue-light); }
+.hero-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 30px var(--blue-glow); background: var(--blue-dark); }
 
 .hero-scroll-hint {
   position: absolute;
@@ -231,22 +242,17 @@ body {
 /* ─── SLIDE INDICATORS ─── */
 .slide-dots {
   position: absolute;
-  bottom: 80px;
+  bottom: 76px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 3;
   display: flex;
-  gap: 8px;
+  align-items: center;
 }
-.slide-dot {
-  width: 6px; height: 6px;
-  border-radius: 99px;
-  background: rgba(255,255,255,0.5);
-  transition: all 0.3s;
-  cursor: pointer;
-  backdrop-filter: blur(4px);
-}
-.slide-dot.active { width: 24px; background: white; }
+.slide-dots button { height: 28px; min-width: 24px; padding: 0 6px; border: none; background: none; cursor: pointer; color: var(--text); display: grid; place-items: center; }
+.slide-dot::before { content: ''; width: 9px; height: 9px; border-radius: 99px; background: #6B7280; transition: all 0.3s; }
+.slide-dot[aria-current]::before { width: 26px; background: var(--blue); }
+.slide-pause svg { width: 14px; height: 14px; fill: currentColor; }
 
 /* ─── QUIZ SECTION ─── */
 .quiz-section {
@@ -338,14 +344,13 @@ body {
 
 .park-card:hover { border-color: var(--border-hover); box-shadow: var(--shadow-lg); transform: translateY(-2px); }
 .park-card:hover::after { opacity: 1; }
-.park-card.selected { border-color: var(--blue); background: #F0F5FF; box-shadow: 0 0 0 3px var(--blue-dim); }
-.park-card.selected::after { opacity: 1; }
+.park-card[aria-pressed="true"] { border-color: var(--blue); background: #F0F5FF; box-shadow: 0 0 0 3px var(--blue-dim); }
+.park-card[aria-pressed="true"]::after { opacity: 1; }
 
-.park-card--soon {
-  opacity: 0.5;
-  cursor: not-allowed;
-  pointer-events: none;
-}
+.park-card--soon { background: transparent; border-style: dashed; border-color: rgba(0,0,0,0.18); box-shadow: none; cursor: default; }
+.park-card--soon:hover { transform: none; box-shadow: none; border-color: rgba(0,0,0,0.18); }
+.park-card--soon:hover::after { opacity: 0; }
+.park-card--soon .park-icon-wrap { filter: grayscale(1); opacity: 0.6; }
 
 .park-icon-wrap {
   width: 52px; height: 52px;
@@ -359,9 +364,11 @@ body {
   transition: background 0.2s;
 }
 
-.park-card.selected .park-icon-wrap { background: var(--blue-dim); }
+.park-card[aria-pressed="true"] .park-icon-wrap { background: var(--blue-dim); }
 
 .park-info { flex: 1; min-width: 0; }
+.park-info > *, .diff-card > * { display: block; }
+.park-card, .diff-card { width: 100%; color: inherit; font-size: inherit; }
 .park-name {
   font-size: 15px;
   font-weight: 700;
@@ -410,9 +417,9 @@ body {
 }
 
 .diff-card:hover { border-color: var(--border-hover); transform: translateY(-2px); box-shadow: var(--shadow-lg); }
-.diff-card.selected { border-color: var(--blue); background: #F0F5FF; box-shadow: 0 0 0 3px var(--blue-dim); }
+.diff-card[aria-pressed="true"] { border-color: var(--blue); background: #F0F5FF; box-shadow: 0 0 0 3px var(--blue-dim); }
 
-.diff-icon { font-size: 30px; margin-bottom: 10px; display: block; }
+.diff-icon { font-size: 30px; margin-bottom: 10px; }
 .diff-name {
   font-size: 16px;
   font-weight: 700;
@@ -441,7 +448,7 @@ body {
   color: white;
   box-shadow: 0 4px 16px var(--blue-glow);
 }
-.btn-primary:hover { background: var(--blue-light); transform: translateY(-1px); box-shadow: 0 6px 24px var(--blue-glow); }
+.btn-primary:hover { background: var(--blue-dark); transform: translateY(-1px); box-shadow: 0 6px 24px var(--blue-glow); }
 .btn-primary:active { transform: scale(0.97); }
 .btn-primary:disabled { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: none; }
 
@@ -599,7 +606,7 @@ body {
 .opt-letter {
   font-size: 11px;
   font-weight: 800;
-  color: var(--blue);
+  color: var(--blue-dark);
   background: var(--blue-dim);
   border-radius: 6px;
   width: 24px; height: 24px;
@@ -727,12 +734,12 @@ body {
 .ig-share-wrap.show { display: block; }
 .ig-share-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 800; color: var(--text); margin-bottom: 6px; }
 .ig-share-sub { font-size: 12px; color: var(--text-dim); margin-bottom: 16px; line-height: 1.5; }
-.ig-share-sub strong { color: #C13584; }
-#igCanvas { border-radius: 12px; max-width: 100%; display: block; margin: 0 auto 16px; }
+.ig-share-sub strong { color: #A3246B; }
+#igCanvas { border-radius: 12px; width: 360px; max-width: 100%; height: auto; display: block; margin: 0 auto 16px; }
 .ig-share-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .btn-ig {
   display: flex; align-items: center; justify-content: center; gap: 8px;
-  background: linear-gradient(135deg, #833AB4, #FD1D1D, #FCB045);
+  background: linear-gradient(135deg, #833AB4, #C1246B);
   color: white; border: none; border-radius: 12px; padding: 12px 20px;
   font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700;
   cursor: pointer; transition: all 0.2s;
@@ -745,113 +752,11 @@ body {
   font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 600;
   cursor: pointer; transition: all 0.2s;
 }
-.btn-download:hover { background: var(--bg2); border-color: var(--border-bright); }
+.btn-download:hover { background: var(--bg2); border-color: var(--border-hover); }
 .ig-hint { font-size: 11px; color: var(--text-dimmer); margin-top: 12px; line-height: 1.5; }
-.ig-hint strong { color: #C13584; }
+.ig-hint strong { color: #A3246B; }
 
 
-
-/* ─── GALLERY SECTION ─── */
-.gallery-section {
-  padding: 72px 20px;
-  background: var(--bg);
-}
-.gallery-header {
-  max-width: 860px;
-  margin: 0 auto 36px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
-  flex-wrap: wrap;
-}
-.gallery-title {
-  font-family: 'Syne', sans-serif;
-  font-size: clamp(24px, 4vw, 36px);
-  font-weight: 800;
-  color: var(--text);
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-}
-.gallery-title span { color: var(--blue); }
-.gallery-sub {
-  font-size: 14px;
-  color: var(--text-dim);
-  font-weight: 400;
-}
-.gallery-filters {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.gallery-filter {
-  font-size: 12px;
-  font-weight: 700;
-  padding: 6px 16px;
-  border-radius: 99px;
-  border: 1.5px solid var(--border);
-  background: var(--bg2);
-  color: var(--text-dim);
-  cursor: pointer;
-  transition: all 0.2s;
-  font-family: 'Plus Jakarta Sans', sans-serif;
-}
-.gallery-filter:hover { border-color: var(--border-hover); color: var(--blue); }
-.gallery-filter.active { background: var(--blue); border-color: var(--blue); color: white; }
-
-.gallery-grid {
-  max-width: 1100px;
-  margin: 0 auto;
-  columns: 4;
-  column-gap: 12px;
-}
-@media (max-width: 900px) { .gallery-grid { columns: 3; } }
-@media (max-width: 600px) { .gallery-grid { columns: 2; } }
-
-.gallery-item {
-  break-inside: avoid;
-  margin-bottom: 12px;
-  border-radius: 14px;
-  overflow: hidden;
-  position: relative;
-  cursor: pointer;
-  box-shadow: var(--shadow);
-}
-.gallery-item img {
-  width: 100%;
-  display: block;
-  transition: transform 0.4s ease;
-}
-.gallery-item:hover img { transform: scale(1.05); }
-.gallery-item-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 50%);
-  opacity: 0;
-  transition: opacity 0.3s;
-  display: flex;
-  align-items: flex-end;
-  padding: 14px;
-}
-.gallery-item:hover .gallery-item-overlay { opacity: 1; }
-.gallery-item-label {
-  font-size: 11px;
-  font-weight: 700;
-  color: white;
-  letter-spacing: 0.04em;
-}
-.gallery-item-tag {
-  display: inline-block;
-  font-size: 10px;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 99px;
-  margin-bottom: 4px;
-  letter-spacing: 0.06em;
-}
-.gallery-item-tag.terra { background: rgba(37,99,235,0.9); color: white; }
-.gallery-item-tag.warner { background: rgba(220,38,38,0.9); color: white; }
-.gallery-item[data-park="warner"] { display: block; }
 
 /* ─── FEATURE SECTION ─── */
 .feature-section {
@@ -909,6 +814,7 @@ body {
 
 .feature-img-card img {
   width: 100%;
+  height: auto;
   display: block;
   aspect-ratio: 4/3;
   object-fit: cover;
@@ -969,7 +875,7 @@ body {
 
 .feature-pill {
   background: var(--blue-dim);
-  color: var(--blue);
+  color: var(--blue-dark);
   font-size: 12px;
   font-weight: 700;
   padding: 5px 14px;
@@ -1023,7 +929,7 @@ body {
   .result-actions { flex-direction: column; }
   .result-actions .btn { width: 100%; justify-content: center; }
   .coasterle-inner { grid-template-columns: 1fr !important; padding: 36px 16px !important; gap: 0 !important; }
-  .coasterle-inner > div:last-child { display: none; }
+  .coasterle-inner > div:last-child { display: none !important; }
   .feature-text-wrap { padding: 28px 18px; }
   .feature-title { font-size: 26px; }
   .feature-body { font-size: 14px; }
@@ -1128,7 +1034,7 @@ body {
 }
 .footer-tagline {
   font-size: 13px;
-  color: rgba(255,255,255,0.45);
+  color: rgba(255,255,255,0.7);
   font-weight: 400;
 }
 .footer-social-label {
@@ -1136,7 +1042,7 @@ body {
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(255,255,255,0.4);
+  color: rgba(255,255,255,0.7);
   margin-bottom: 14px;
 }
 .social-links {
@@ -1162,9 +1068,12 @@ body {
   padding-top: 24px;
   border-top: 1px solid rgba(255,255,255,0.08);
   font-size: 12px;
-  color: rgba(255,255,255,0.3);
+  color: rgba(255,255,255,0.7);
   text-align: center;
 }
+.footer-bottom a, .footer-bottom button { color: white; text-decoration: underline; text-underline-offset: 3px; }
+.footer-bottom button { background: none; border: none; font: inherit; cursor: pointer; padding: 4px 0; }
+.footer-links { margin-top: 8px; }
 /* ─── MENOS MOVIMIENTO ───────────────────────────────────────────────────
    Hay gente a la que el movimiento le provoca mareo o migraña, y lo indica
    en los ajustes de su sistema. Aquí se respeta: se anulan animaciones y
@@ -1201,8 +1110,6 @@ s.parentNode.insertBefore(t,s)}(window, document,'script',
 fbq('init', '1892398958127879');
 fbq('track', 'PageView');
 </script>
-<noscript><img height="1" width="1" style="display:none"
-src="https://www.facebook.com/tr?id=1892398958127879&ev=PageView&noscript=1"/></noscript>
 <!-- End Meta Pixel -->
 <!-- Microsoft Clarity -->
 <script type="text/javascript">
@@ -1217,10 +1124,10 @@ src="https://www.facebook.com/tr?id=1892398958127879&ev=PageView&noscript=1"/></
 <meta property="og:type"        content="website">
 <meta property="og:url"         content="https://quiz-entrediosesyatracciones.web.app/">
 <meta property="og:title"       content="Entre Dioses y Atracciones — Quiz de Parques Españoles">
-<meta property="og:description" content="¿Cuánto sabes de los parques de atracciones españoles? Pon a prueba tus conocimientos con el quiz de Terra Mítica, Parque Warner y más.">
+<meta property="og:description" content="¿Cuánto sabes de los parques de atracciones españoles? Pon a prueba tus conocimientos con el quiz de Terra Mítica y Parque Warner.">
 <meta property="og:image"       content="https://quiz-entrediosesyatracciones.web.app/og-image.jpg">
 <meta name="twitter:card"       content="summary_large_image">
-<meta name="description"        content="¿Cuánto sabes de los parques de atracciones españoles? Pon a prueba tus conocimientos con el quiz de Terra Mítica, Parque Warner y más.">
+<meta name="description"        content="¿Cuánto sabes de los parques de atracciones españoles? Pon a prueba tus conocimientos con el quiz de Terra Mítica y Parque Warner.">
 <!-- End Open Graph -->
 <!-- Icono de pestaña y de marcador. El SVG vale para cualquier tamaño;
      el PNG de 32 es el respaldo para navegadores antiguos, y el de 180 es
@@ -1232,19 +1139,21 @@ src="https://www.facebook.com/tr?id=1892398958127879&ev=PageView&noscript=1"/></
 <link rel="canonical" href="https://quiz-entrediosesyatracciones.web.app/">
 </head>
 <body>
+<a class="saltar" href="#quiz">Ir al quiz</a>
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MFDBXR3L" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
 
+<main>
 <!-- ═══ HERO CON SLIDER ═══ -->
 <section class="hero" id="hero">
-  <div class="hero-slides" id="heroSlides">
+  <div class="hero-slides" id="heroSlides" aria-hidden="true">
     <div class="hero-slide active" style="background-image: url('img/hero-1.jpg')"></div>
-    <div class="hero-slide" style="background-image: url('img/hero-2.jpg')"></div>
-    <div class="hero-slide" style="background-image: url('img/hero-3.jpg')"></div>
-    <div class="hero-slide" style="background-image: url('img/hero-4.jpg')"></div>
-    <div class="hero-slide" style="background-image: url('img/hero-5.jpg')"></div>
-    <div class="hero-slide" style="background-image: url('img/hero-6.jpg')"></div>
+    <div class="hero-slide" data-foto="img/hero-2.jpg"></div>
+    <div class="hero-slide" data-foto="img/hero-3.jpg"></div>
+    <div class="hero-slide" data-foto="img/hero-4.jpg"></div>
+    <div class="hero-slide" data-foto="img/hero-5.jpg"></div>
+    <div class="hero-slide" data-foto="img/hero-6.jpg"></div>
   </div>
   <div class="hero-overlay"></div>
 
@@ -1259,16 +1168,17 @@ src="https://www.facebook.com/tr?id=1892398958127879&ev=PageView&noscript=1"/></
   </div>
 
   <div class="slide-dots" id="slideDots">
-    <div class="slide-dot active" onclick="goToSlide(0)"></div>
-    <div class="slide-dot" onclick="goToSlide(1)"></div>
-    <div class="slide-dot" onclick="goToSlide(2)"></div>
-    <div class="slide-dot" onclick="goToSlide(3)"></div>
-    <div class="slide-dot" onclick="goToSlide(4)"></div>
-    <div class="slide-dot" onclick="goToSlide(5)"></div>
+    <button type="button" class="slide-dot" aria-label="Foto 1 de 6" aria-current="true"></button>
+    <button type="button" class="slide-dot" aria-label="Foto 2 de 6"></button>
+    <button type="button" class="slide-dot" aria-label="Foto 3 de 6"></button>
+    <button type="button" class="slide-dot" aria-label="Foto 4 de 6"></button>
+    <button type="button" class="slide-dot" aria-label="Foto 5 de 6"></button>
+    <button type="button" class="slide-dot" aria-label="Foto 6 de 6"></button>
+    <button type="button" class="slide-pause" id="slidePause" aria-label="Parar el pase de fotos"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1h3.500v12H2zM8.500 1H12v12H8.500z"/></svg></button>
   </div>
 
-  <div class="hero-scroll-hint">
-    <span>Scroll</span>
+  <div class="hero-scroll-hint" aria-hidden="true">
+    <span>Baja</span>
     <div class="scroll-arrow"></div>
   </div>
 </section>
@@ -1279,9 +1189,9 @@ src="https://www.facebook.com/tr?id=1892398958127879&ev=PageView&noscript=1"/></
   <!-- BLOQUE 1: foto izq, texto der -->
   <div class="feature-block">
     <div class="feature-img-wrap">
-      <div class="feature-img-bg" style="background-image: url('img/terra-mitica-noche.jpg')"></div>
+      <div class="feature-img-bg" style="background-image: url('img/hero-1.jpg')"></div>
       <div class="feature-img-card">
-        <img src="img/terra-mitica-noche.jpg" alt="Terra Mítica de noche">
+        <img src="img/hero-1.jpg" alt="Terra Mítica de noche, con el lago iluminado" width="1200" height="900" loading="lazy" decoding="async">
       </div>
     </div>
     <div class="feature-text-wrap">
@@ -1299,9 +1209,9 @@ src="https://www.facebook.com/tr?id=1892398958127879&ev=PageView&noscript=1"/></
   <!-- BLOQUE 2: texto izq, foto der -->
   <div class="feature-block reverse">
     <div class="feature-img-wrap">
-      <div class="feature-img-bg" style="background-image: url('img/terra-mitica-piramide.jpg')"></div>
+      <div class="feature-img-bg" style="background-image: url('img/hero-3.jpg')"></div>
       <div class="feature-img-card">
-        <img src="img/terra-mitica-piramide.jpg" alt="Pirámide de Terra Mítica">
+        <img src="img/hero-3.jpg" alt="La pirámide de Terra Mítica iluminada de noche" width="675" height="900" loading="lazy" decoding="async">
       </div>
     </div>
     <div class="feature-text-wrap">
@@ -1319,34 +1229,34 @@ src="https://www.facebook.com/tr?id=1892398958127879&ev=PageView&noscript=1"/></
 </section>
 
 <!-- ═══ COASTERLE PROMO ═══ -->
-<section style="padding: 0; background: var(--text);">
+<section class="en-oscuro" style="padding: 0; background: var(--text);">
   <div style="max-width: 860px; margin: 0 auto; padding: 64px 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center;" class="coasterle-inner">
     <div>
       <p style="font-size:11px; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:var(--blue-light); margin-bottom:12px;">Nuevo juego</p>
-      <h2 style="font-family:'Syne',sans-serif; font-size:clamp(28px,5vw,44px); font-weight:800; color:white; letter-spacing:-0.02em; line-height:1.05; margin-bottom:16px;">🎢 COASTERLE <span style="font-size:12px; font-weight:700; background:rgba(37,99,235,0.2); color:#93C5FD; border:1px solid rgba(37,99,235,0.3); border-radius:99px; padding:3px 10px; vertical-align:middle; letter-spacing:0.06em;">PRÓXIMAMENTE</span></h2>
-      <p style="font-size:15px; color:rgba(255,255,255,0.55); line-height:1.7; margin-bottom:24px; font-weight:400;">Como el Wordle pero de atracciones. Cada día una atracción misteriosa de los parques españoles — montañas rusas y flats. Usa las pistas de parque, tipo y altura para adivinarla en 6 intentos.</p>
+      <h2 style="font-family:'Syne',sans-serif; font-size:clamp(26px,4vw,36px); font-weight:800; color:white; letter-spacing:-0.02em; line-height:1.05; margin-bottom:16px;">🎢 COASTERLE <span style="font-size:12px; font-weight:700; background:rgba(37,99,235,0.2); color:#93C5FD; border:1px solid rgba(37,99,235,0.3); border-radius:99px; padding:3px 10px; vertical-align:middle; letter-spacing:0.06em;">EN PRUEBAS</span></h2>
+      <p style="font-size:15px; color:rgba(255,255,255,0.75); line-height:1.7; margin-bottom:24px; font-weight:400;">Como el Wordle pero de atracciones. Cada día una atracción misteriosa de los parques españoles — montañas rusas y flats. Usa las pistas de parque, tipo y altura para adivinarla en 6 intentos.</p>
       <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:28px;">
-        <span style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.12); border-radius:99px; padding:5px 14px; font-size:12px; font-weight:700; color:rgba(255,255,255,0.6); letter-spacing:0.04em;">6 intentos</span>
-        <span style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.12); border-radius:99px; padding:5px 14px; font-size:12px; font-weight:700; color:rgba(255,255,255,0.6); letter-spacing:0.04em;">Reto diario</span>
-        <span style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.12); border-radius:99px; padding:5px 14px; font-size:12px; font-weight:700; color:rgba(255,255,255,0.6); letter-spacing:0.04em;">Comparte tu resultado</span>
+        <span style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.12); border-radius:99px; padding:5px 14px; font-size:12px; font-weight:700; color:rgba(255,255,255,0.8); letter-spacing:0.04em;">6 intentos</span>
+        <span style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.12); border-radius:99px; padding:5px 14px; font-size:12px; font-weight:700; color:rgba(255,255,255,0.8); letter-spacing:0.04em;">Reto diario</span>
+        <span style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.12); border-radius:99px; padding:5px 14px; font-size:12px; font-weight:700; color:rgba(255,255,255,0.8); letter-spacing:0.04em;">Comparte tu resultado</span>
       </div>
-      <a href="coasterle.html" style="display:inline-flex; align-items:center; gap:10px; background:var(--blue); color:white; font-family:'Plus Jakarta Sans',sans-serif; font-size:15px; font-weight:700; padding:14px 28px; border-radius:99px; text-decoration:none; box-shadow:0 4px 20px rgba(37,99,235,0.4); transition:all 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.background='#3B82F6'" onmouseout="this.style.transform=''; this.style.background='var(--blue)'">Jugar ahora →</a>
+      <a href="coasterle.html" style="display:inline-flex; align-items:center; gap:10px; background:var(--blue); color:white; font-family:'Plus Jakarta Sans',sans-serif; font-size:15px; font-weight:700; padding:14px 28px; border-radius:99px; text-decoration:none; box-shadow:0 4px 20px rgba(37,99,235,0.4); transition:all 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.background='#1D4ED8'" onmouseout="this.style.transform=''; this.style.background='var(--blue)'">Probarlo →</a>
     </div>
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+    <div aria-hidden="true" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
       <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:16px 12px; text-align:center;">
-        <div style="font-size:10px; font-weight:700; color:rgba(255,255,255,0.3); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:10px;">Nombre</div>
+        <div style="font-size:10px; font-weight:700; color:rgba(255,255,255,0.7); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:10px;">Nombre</div>
         <div style="background:rgba(255,255,255,0.06); border-radius:8px; padding:10px 6px; font-size:13px; font-weight:600; color:white;">Shambhala</div>
       </div>
       <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:16px 12px; text-align:center;">
-        <div style="font-size:10px; font-weight:700; color:rgba(255,255,255,0.3); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:10px;">Parque</div>
+        <div style="font-size:10px; font-weight:700; color:rgba(255,255,255,0.7); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:10px;">Parque</div>
         <div style="background:rgba(34,197,94,0.15); border:1px solid rgba(34,197,94,0.3); border-radius:8px; padding:10px 6px; font-size:13px; font-weight:700; color:#4ADE80;">PortAventura ✓</div>
       </div>
       <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:16px 12px; text-align:center;">
-        <div style="font-size:10px; font-weight:700; color:rgba(255,255,255,0.3); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:10px;">Altura</div>
+        <div style="font-size:10px; font-weight:700; color:rgba(255,255,255,0.7); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:10px;">Altura</div>
         <div style="background:rgba(234,179,8,0.12); border:1px solid rgba(234,179,8,0.25); border-radius:8px; padding:10px 6px; font-size:13px; font-weight:700; color:#FCD34D;">60m 🔼</div>
       </div>
       <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:16px 12px; text-align:center;">
-        <div style="font-size:10px; font-weight:700; color:rgba(255,255,255,0.3); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:10px;">Tipo</div>
+        <div style="font-size:10px; font-weight:700; color:rgba(255,255,255,0.7); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:10px;">Tipo</div>
         <div style="background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.25); border-radius:8px; padding:10px 6px; font-size:13px; font-weight:700; color:#FCA5A5;">Steel ✗</div>
       </div>
     </div>
@@ -1359,63 +1269,60 @@ src="https://www.facebook.com/tr?id=1892398958127879&ev=PageView&noscript=1"/></
   <!-- SCREEN: PARQUE -->
   <div class="screen active" id="screenHome">
     <p class="section-eyebrow">Paso 1 de 2</p>
-    <h2 class="section-title">Elige un parque</h2>
+    <h2 class="section-title" tabindex="-1">Elige un parque</h2>
     <p class="section-sub">Selecciona el parque sobre el que quieres responder</p>
 
     <div class="parks-grid">
-      <div class="park-card" onclick="selectPark('terra', this)">
-        <div class="park-icon-wrap">⚡</div>
-        <div class="park-info">
-          <div class="park-name">Terra Mítica</div>
-          <div class="park-desc" style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:4px;">Benidorm · Abierto</div>
-          <div class="park-desc">Benidorm · Mitología mediterránea</div>
-        </div>
-      </div>
-      <div class="park-card" onclick="selectPark('warner', this)">
-        <div class="park-icon-wrap">🦸</div>
-        <div class="park-info">
-          <div class="park-name">Parque Warner</div>
-          <div class="park-desc" style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:4px;">Madrid · Abierto</div>
-          <div class="park-desc">Madrid · Superhéroes y cine</div>
-        </div>
+      <button type="button" class="park-card" data-park="terra" aria-pressed="false">
+        <span class="park-icon-wrap" aria-hidden="true">⚡</span>
+        <span class="park-info">
+          <span class="park-name">Terra Mítica</span>
+          <span class="park-desc">Benidorm · Mitología mediterránea</span>
+        </span>
+      </button>
+      <button type="button" class="park-card" data-park="warner" aria-pressed="false">
+        <span class="park-icon-wrap" aria-hidden="true">🦸</span>
+        <span class="park-info">
+          <span class="park-name">Parque Warner</span>
+          <span class="park-desc">Madrid · Superhéroes y cine</span>
+        </span>
+      </button>
+      <div class="park-card park-card--soon">
+        <span class="park-icon-wrap" aria-hidden="true">🎢</span>
+        <span class="park-info">
+          <span class="park-name">PortAventura</span>
+          <span class="park-desc">Tarragona · Mundo de aventuras</span>
+        </span>
+        <span class="soon-badge">Próximamente</span>
       </div>
       <div class="park-card park-card--soon">
-        <div class="park-icon-wrap">🎢</div>
-        <div class="park-info">
-          <div class="park-name">PortAventura</div>
-          <div class="park-desc" style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:4px;">Salou · Próximamente</div>
-          <div class="park-desc">Tarragona · Mundo de aventuras</div>
-        </div>
-        <span class="soon-badge">14 jun</span>
+        <span class="park-icon-wrap" aria-hidden="true">🏆</span>
+        <span class="park-info">
+          <span class="park-name">Isla Mágica</span>
+          <span class="park-desc">Sevilla</span>
+        </span>
+        <span class="soon-badge">Próximamente</span>
       </div>
       <div class="park-card park-card--soon">
-        <div class="park-icon-wrap">🏆</div>
-        <div class="park-info">
-          <div class="park-name">Isla Mágica</div>
-          <div class="park-desc" style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:4px;">Sevilla · Próximamente</div>
-        </div>
-        <span class="soon-badge">21 jun</span>
+        <span class="park-icon-wrap" aria-hidden="true">🎡</span>
+        <span class="park-info">
+          <span class="park-name">Tibidabo</span>
+          <span class="park-desc">Barcelona</span>
+        </span>
+        <span class="soon-badge">Próximamente</span>
       </div>
       <div class="park-card park-card--soon">
-        <div class="park-icon-wrap">🎡</div>
-        <div class="park-info">
-          <div class="park-name">Tibidabo</div>
-          <div class="park-desc" style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:4px;">Barcelona · Próximamente</div>
-        </div>
-        <span class="soon-badge">28 jun</span>
-      </div>
-      <div class="park-card park-card--soon">
-        <div class="park-icon-wrap">🎢</div>
-        <div class="park-info">
-          <div class="park-name">P.A. de Madrid</div>
-          <div class="park-desc" style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:4px;">Madrid · Próximamente</div>
-        </div>
-        <span class="soon-badge">5 jul</span>
+        <span class="park-icon-wrap" aria-hidden="true">🎢</span>
+        <span class="park-info">
+          <span class="park-name">P. A. de Madrid</span>
+          <span class="park-desc">Madrid</span>
+        </span>
+        <span class="soon-badge">Próximamente</span>
       </div>
     </div>
 
     <div class="btn-row">
-      <button class="btn btn-primary" id="btnNextPark" onclick="goToDifficulty()" disabled>Elegir dificultad →</button>
+      <button class="btn btn-primary" id="btnNextPark" type="button" onclick="goToDifficulty()" disabled>Elegir dificultad →</button>
     </div>
   </div>
 
@@ -1423,25 +1330,25 @@ src="https://www.facebook.com/tr?id=1892398958127879&ev=PageView&noscript=1"/></
   <div class="screen" id="screenDiff">
     <button class="back-link" onclick="showScreen('screenHome')">← Volver</button>
     <p class="section-eyebrow">Paso 2 de 2</p>
-    <h2 class="section-title">Elige la dificultad</h2>
+    <h2 class="section-title" tabindex="-1">Elige la dificultad</h2>
     <p class="section-sub" id="diffParkLabel">Terra Mítica · Elige cuánto quieres sudar</p>
 
     <div class="difficulty-grid">
-      <div class="diff-card" onclick="selectDiff('facil', this)">
-        <span class="diff-icon">😊</span>
-        <div class="diff-name">Fácil</div>
-        <div class="diff-meta">10 preguntas · 30s</div>
-      </div>
-      <div class="diff-card" onclick="selectDiff('normal', this)">
-        <span class="diff-icon">🔥</span>
-        <div class="diff-name">Normal</div>
-        <div class="diff-meta">10 preguntas · 30s</div>
-      </div>
-      <div class="diff-card" onclick="selectDiff('dificil', this)">
-        <span class="diff-icon">💀</span>
-        <div class="diff-name">Difícil</div>
-        <div class="diff-meta">15 preguntas · 30s</div>
-      </div>
+      <button type="button" class="diff-card" data-diff="facil" aria-pressed="false">
+        <span class="diff-icon" aria-hidden="true">😊</span>
+        <span class="diff-name">Fácil</span>
+        <span class="diff-meta">10 preguntas · 30s</span>
+      </button>
+      <button type="button" class="diff-card" data-diff="normal" aria-pressed="false">
+        <span class="diff-icon" aria-hidden="true">🔥</span>
+        <span class="diff-name">Normal</span>
+        <span class="diff-meta">10 preguntas · 30s</span>
+      </button>
+      <button type="button" class="diff-card" data-diff="dificil" aria-pressed="false">
+        <span class="diff-icon" aria-hidden="true">💀</span>
+        <span class="diff-name">Difícil</span>
+        <span class="diff-meta">15 preguntas · 30s</span>
+      </button>
     </div>
 
     <div class="btn-row">
@@ -1454,10 +1361,10 @@ src="https://www.facebook.com/tr?id=1892398958127879&ev=PageView&noscript=1"/></
     <div class="quiz-wrap">
       <div class="quiz-top">
         <span class="quiz-label" id="quizLabel">Terra Mítica · Fácil</span>
-        <div class="progress-wrap">
+        <div class="progress-wrap" aria-hidden="true">
           <div class="progress-fill" id="progressFill" style="width:0%"></div>
         </div>
-        <div class="timer-ring">
+        <div class="timer-ring" aria-hidden="true">
           <svg viewBox="0 0 52 52">
             <circle class="timer-bg-c" cx="26" cy="26" r="22"/>
             <circle class="timer-fg-c" id="timerArc" cx="26" cy="26" r="22"/>
@@ -1467,10 +1374,11 @@ src="https://www.facebook.com/tr?id=1892398958127879&ev=PageView&noscript=1"/></
       </div>
 
       <div class="q-num" id="qNum">Pregunta 1 de 10</div>
-      <div class="q-text" id="qText">Cargando...</div>
+      <h2 class="q-text" id="qText" tabindex="-1"></h2>
 
       <div class="options-grid" id="optGrid"></div>
-      <div class="feedback-bar" id="feedbackBar"></div>
+      <div class="feedback-bar" id="feedbackBar" role="status"></div>
+      <p class="oculto" id="avisoTiempo" role="status"></p>
     </div>
   </div>
 
@@ -1490,12 +1398,12 @@ src="https://www.facebook.com/tr?id=1892398958127879&ev=PageView&noscript=1"/></
         </div>
       </div>
 
-      <div class="result-title" id="rTitle">¡Buen intento!</div>
+      <h2 class="result-title" id="rTitle" tabindex="-1">¡Buen intento!</h2>
       <p class="result-sub" id="rSub">Sigue practicando.</p>
 
       <div class="divider"></div>
 
-      <div class="answers-list" id="answersList"></div>
+      <div class="answers-list" id="answersList" role="region" aria-label="Tus respuestas" tabindex="0"></div>
 
       <div class="result-actions">
         <button class="btn btn-primary" onclick="repeatQuiz()">Repetir quiz →</button>
@@ -1504,12 +1412,12 @@ src="https://www.facebook.com/tr?id=1892398958127879&ev=PageView&noscript=1"/></
 
       <!-- IG SHARE — solo modo Difícil -->
       <div class="ig-share-wrap" id="igShareWrap">
-        <div class="ig-share-title">📸 ¡Comparte tu resultado en Instagram!</div>
+        <h3 class="ig-share-title">📸 ¡Comparte tu resultado en Instagram!</h3>
         <div class="ig-share-sub">Has completado el nivel <strong>Difícil</strong>. Descarga la imagen, súbela a tus historias y etiquétanos como <strong>@entrediosesyatracciones</strong></div>
-        <canvas id="igCanvas" width="360" height="640"></canvas>
+        <canvas id="igCanvas" width="1080" height="1920" role="img" aria-label="Imagen con tu resultado para las historias"></canvas>
         <div class="ig-share-btns">
           <button class="btn-ig" onclick="openInstagramStories()">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="white" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
             Abrir Instagram
           </button>
           <button class="btn-download" onclick="downloadIGImage()">⬇️ Descargar imagen</button>
@@ -1527,20 +1435,39 @@ let currentSlide = 0;
 const slides = document.querySelectorAll('.hero-slide');
 const dots = document.querySelectorAll('.slide-dot');
 
+// Las otras cinco fotos se piden cuando ya ha cargado todo lo demás
+function cargarFoto(s) {
+  if (s.dataset.foto) { s.style.backgroundImage = `url('${s.dataset.foto}')`; delete s.dataset.foto; }
+}
+window.addEventListener('load', () => slides.forEach(cargarFoto));
+
 function goToSlide(n) {
   slides[currentSlide].classList.remove('active');
-  dots[currentSlide].classList.remove('active');
+  dots[currentSlide].removeAttribute('aria-current');
   currentSlide = n;
-  slides[currentSlide].classList.add('active');
-  dots[currentSlide].classList.add('active');
+  cargarFoto(slides[n]);
+  slides[n].classList.add('active');
+  dots[n].setAttribute('aria-current', 'true');
 }
+dots.forEach((d, i) => d.addEventListener('click', () => { pararFotos(); goToSlide(i); }));
 
 // El carrusel avanza solo cada 5 s, salvo que el sistema pida menos
 // movimiento. En ese caso las fotos siguen ahí y los puntos siguen
 // funcionando: simplemente no cambian sin que nadie lo pida.
-if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  setInterval(() => goToSlide((currentSlide + 1) % slides.length), 5000);
+const btnPausa = document.getElementById('slidePause');
+let pase = null;
+function seguirFotos() {
+  pase = setInterval(() => goToSlide((currentSlide + 1) % slides.length), 5000);
+  btnPausa.setAttribute('aria-label', 'Parar el pase de fotos');
+  btnPausa.innerHTML = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1h3.5v12H2zM8.5 1H12v12H8.5z"/></svg>';
 }
+function pararFotos() {
+  clearInterval(pase); pase = null;
+  btnPausa.setAttribute('aria-label', 'Seguir con el pase de fotos');
+  btnPausa.innerHTML = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1l10 6-10 6z"/></svg>';
+}
+btnPausa.addEventListener('click', () => pase ? pararFotos() : seguirFotos());
+if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) pararFotos(); else seguirFotos();
 
 // ─── PREGUNTAS ───
 const QUESTIONS = {
@@ -1551,40 +1478,40 @@ const QUESTIONS = {
       { q: "¿Cuántas áreas temáticas principales tiene Terra Mítica?", opts: ["3", "4", "5", "6"], a: 2 },
       { q: "¿Cuál de estas áreas temáticas NO existe en Terra Mítica?", opts: ["Egipto", "Grecia", "Roma", "Azteca"], a: 3 },
       { q: "¿Cómo se llamaba la montaña rusa más famosa de Terra Mítica?", opts: ["Magnus Colossus", "El Minotauro", "La Hidra", "El Titán"], a: 0 },
-      { q: "¿En qué temática general se inspiran las zonas y atracciones de Terra Mítica?", opts: ["Peliculas", "Antiguas civilizaciones", "El futuro", "Ninguna de las anteriores"], a: 1 },
+      { q: "¿En qué temática general se inspiran las zonas y atracciones de Terra Mítica?", opts: ["Películas", "Antiguas civilizaciones", "El futuro", "Ninguna de las anteriores"], a: 1 },
       { q: "Terra Mítica está en la provincia de...", opts: ["Valencia", "Alicante", "Castellón", "Murcia"], a: 1 },
-      { q: "¿Cuantas atracciones de agua tiene Terra mitica?", opts: ["No tiene", "3", "1", "4"], a: 1 },
-      { q: "¿Cuantas mascotas tiene Terra Mitica?", opts: ["3", "5", "Mas de 5", "no tiene"], a: 0 },
-      { q: "¿en que area se encuentra el puerto de alejandria?", opts: ["Roma", "Iberia", "Egipto", "Grecia"], a: 2 },
+      { q: "¿Cuántas atracciones de agua tiene Terra Mítica?", opts: ["No tiene", "3", "1", "4"], a: 1 },
+      { q: "¿Cuántas mascotas tiene Terra Mítica?", opts: ["3", "5", "Más de 5", "No tiene"], a: 0 },
+      { q: "¿En qué área se encuentra el puerto de Alejandría?", opts: ["Roma", "Iberia", "Egipto", "Grecia"], a: 2 },
     ],
     normal: [
-      { q: "¿Cuál era la velocidad máxima de Magnus Colossus?", opts: ["75 km/h", "85 km/h", "95 km/h", "105 km/h"], a: 2 },
-      { q: "¿En qué área temática se encontraba Tren bravo?", opts: ["Egipto", "Roma", "Grecia", "Iberia"], a: 3 },
-      { q: "¿Cuantos grados se inclina Synkope?", opts: ["90°", "360°", "120°", "ninguna de las anteriores"], a: 2 },
-      { q: "¿Cómo se llama la atracción de caída libre de Terra Mítica?", opts: ["La Caída de Ícaro", "El Rayo de Zeus", "vuelo del fenix", "Goliat"], a: 2 },
-      { q: "¿Qué grupo gestiona actualmente Terra Mítica?", opts: ["Parques Reunidos", "compagnie des alpes", "La Generalitat Valenciana", "Grupo santamaria"], a: 3 },
-      { q: "¿Cuando cerro rescate de Ulises?", opts: ["2010", "2021", "2019", "2020"], a: 2 },
-      { q: "¿Cuántos metros de caída tiene las Cataratas del Nilo?", opts: ["18 m", "20 m", "28 m", "32 m"], a: 1 },
+      { q: "¿Cuál era la velocidad máxima de Magnus Colossus?", opts: ["72 km/h", "82 km/h", "92 km/h", "112 km/h"], a: 2 },
+      { q: "¿En qué área temática se encontraba Tren Bravo?", opts: ["Egipto", "Roma", "Grecia", "Iberia"], a: 3 },
+      { q: "¿Cuántos grados se inclina Synkope?", opts: ["90°", "360°", "120°", "Ninguna de las anteriores"], a: 2 },
+      { q: "¿Cómo se llama la atracción de caída libre de Terra Mítica?", opts: ["La Caída de Ícaro", "El Rayo de Zeus", "El Vuelo del Fénix", "Goliat"], a: 2 },
+      { q: "¿Qué grupo gestiona actualmente Terra Mítica?", opts: ["Parques Reunidos", "Compagnie des Alpes", "La Generalitat Valenciana", "Grupo Santamaría"], a: 3 },
+      { q: "¿Cuándo cerró El Rescate de Ulises?", opts: ["2010", "2021", "2019", "2020"], a: 2 },
+      { q: "¿Cuántos metros de caída tienen las Cataratas del Nilo?", opts: ["18 m", "20 m", "28 m", "32 m"], a: 1 },
       { q: "¿En qué temporada cierra Terra Mítica habitualmente?", opts: ["Primavera", "Verano", "Otoño-Invierno", "Nunca cierra"], a: 2 },
-      { q: "¿Cómo se llamaba templo de kinetos en el 2000?", opts: ["Igual", "Teatro de pandora", "teatro de olimpia", "la sorpresa de los dioses"], a: 2 },
-      { q: "¿Qué tipo de atraccion es el Laberinto del Minotauro?", opts: ["Coaster de acero invertido", "spinning coaster", "Launched coaster", "Dark ride"], a: 3 },
+      { q: "¿Cómo se llamaba el Templo de Kinetos en el año 2000?", opts: ["Igual", "Teatro de Pandora", "Teatro de Olimpia", "La sorpresa de los dioses"], a: 2 },
+      { q: "¿Qué tipo de atracción es el Laberinto del Minotauro?", opts: ["Montaña rusa invertida", "Montaña rusa giratoria", "Montaña rusa con lanzamiento", "Dark ride"], a: 3 },
     ],
     dificil: [
       { q: "¿Cuánto costó la construcción de Terra Mítica aproximadamente?", opts: ["200 M€", "420 M€", "650 M€", "900 M€"], a: 1 },
-      { q: "¿Qué empresa diseñó Rescate de ulises?", opts: ["Vekoma", "Intamin", "B&M", "Arrow Dynamics"], a: 1 },
-      { q: "¿Cuando cerro tren bravo?", opts: ["2004", "2009", "2007", "2006"], a: 2 },
-      { q: "¿En qué año pasó Terra Mítica a manos de grupo santamaria?", opts: ["2002", "2004", "2007", "2012"], a: 3 },
-      { q: "¿Cuántas inversiones (loops) tiene el recorrido de titanide?", opts: ["5", "3", "4", "6"], a: 0 },
+      { q: "¿Cuál de estas empresas participó en El Rescate de Ulises?", opts: ["Vekoma", "Intamin", "B&M", "Arrow Dynamics"], a: 1 },
+      { q: "¿Cuándo cerró Tren Bravo?", opts: ["2004", "2009", "2007", "2006"], a: 2 },
+      { q: "¿En qué año pasó Terra Mítica a manos del Grupo Santamaría?", opts: ["2002", "2004", "2007", "2012"], a: 3 },
+      { q: "¿Cuántas inversiones (loops) tiene el recorrido de Titánide?", opts: ["5", "3", "4", "6"], a: 0 },
       { q: "¿En qué año se inauguró Synkope?", opts: ["2001", "2003", "2004", "2009"], a: 2 },
-      { q: "¿Cuantas dianas tiene el laberinto del minotauro?", opts: ["283", "300", "342", "333"], a: 3 },
-      { q: "¿Cua?", opts: ["5", "8", "12", "18"], a: 2 },
-      { q: "¿Cuál es la altura mínima para montar en el Minotauro?", opts: ["1,20 m", "1,30 m", "1,40 m", "1,50 m"], a: 2 },
-      { q: "¿Cuántos metros de longitud tiene Magnus Colossus?", opts: ["650 m", "800 m", "1.000 m", "1.200 m"], a: 2 },
-      { q: "¿Qué empresa constructora levantó las instalaciones de Terra Mítica?", opts: ["ACS", "FCC", "Sacyr", "Ferrovial"], a: 1 },
-      { q: "¿En qué año abrió el hotel de Terra Mítica?", opts: ["2000", "2002", "2005", "2008"], a: 1 },
-      { q: "¿Cuántos empleados tiene Terra Mítica en temporada alta aproximadamente?", opts: ["500", "800", "1.200", "2.000"], a: 2 },
-      { q: "¿Cuál fue la primera atracción de agua en abrir en Terra Mítica?", opts: ["Cataratas del Nilo", "Aníbal", "Las Fauces", "Nilo Splash"], a: 0 },
-      { q: "¿Cuántos metros de altura tiene el drop principal de Magnus Colossus?", opts: ["28 m", "34 m", "42 m", "50 m"], a: 2 },
+      { q: "¿Cuántas dianas tiene el Laberinto del Minotauro?", opts: ["283", "300", "342", "333"], a: 3 },
+      { q: "¿Cuál es la puntuación máxima del Laberinto del Minotauro?", opts: ["9.990", "15.000", "20.010", "38.295"], a: 2 },
+      { q: "¿Qué empresa fabricó el Laberinto del Minotauro?", opts: ["Vekoma", "Huss", "S&S Power", "Sally Corporation"], a: 3 },
+      { q: "¿Qué empresa fabricó Synkope?", opts: ["Mondial", "Huss", "Zamperla", "Intamin"], a: 0 },
+      { q: "¿Qué empresa fabricó Titánide?", opts: ["Intamin", "Vekoma", "Bolliger & Mabillard", "Zierer"], a: 1 },
+      { q: "¿En qué año abrió el Grand Luxor, el hotel de Terra Mítica?", opts: ["2008", "2012", "2016", "2020"], a: 2 },
+      { q: "¿Cuántos metros de altura alcanza Synkope?", opts: ["25 m", "35 m", "45 m", "55 m"], a: 1 },
+      { q: "¿Cómo se llamaba Titánide antes de cambiar de nombre?", opts: ["Tizona", "Babieca", "Numancia", "Colada"], a: 0 },
+      { q: "¿Cuántos metros de altura tiene Magnus Colossus?", opts: ["28 m", "36 m", "42 m", "50 m"], a: 1 },
     ]
   },
   warner: {
@@ -1594,39 +1521,39 @@ const QUESTIONS = {
       { q: "¿Qué franquicia es la temática principal de Parque Warner?", opts: ["Disney", "Universal", "Warner Bros", "Marvel"], a: 2 },
       { q: "¿Cuál es la montaña rusa de madera de Parque Warner?", opts: ["Stunt Fall", "Batman", "Coaster Express", "Superman"], a: 2 },
       { q: "¿Cómo se llama la torre de caída libre de Parque Warner?", opts: ["La Lanzadera", "El Abismo", "La Venganza del Enigma", "Free Fall"], a: 2 },
-      { q: "¿Qué superhéroe da nombre a la montaña rusa más alta del parque?", opts: ["Batman", "Superman", "Flash", "Aquaman"], a: 1 },
+      { q: "¿Qué superhéroe da nombre a la montaña rusa sin suelo del parque?", opts: ["Batman", "Superman", "Flash", "Aquaman"], a: 1 },
       { q: "¿Qué personaje de Looney Tunes da nombre a una montaña rusa familiar?", opts: ["Pato Lucas", "Bugs Bunny", "Correcaminos", "Piolín"], a: 2 },
       { q: "¿Cuántas montañas rusas principales tiene Parque Warner?", opts: ["3", "4", "5", "7"], a: 3 },
       { q: "¿En qué municipio de Madrid se encuentra Parque Warner?", opts: ["Alcalá de Henares", "Leganés", "San Martín de la Vega", "Getafe"], a: 2 },
-      { q: "¿Qué tipo de atracción es Hotel Embrujado?", opts: ["Montaña rusa", "Caída libre", "Dark Ride", "Simulador"], a: 2 },
+      { q: "¿Qué tipo de atracción es Hotel Embrujado?", opts: ["Montaña rusa", "Caída libre", "Casa loca (madhouse)", "Simulador"], a: 2 },
     ],
     normal: [
-      { q: "¿Cuántos metros de altura tiene Superman: La Atracción de Acero?", opts: ["45 m", "55 m", "65 m", "75 m"], a: 2 },
+      { q: "¿Cuántos metros de altura tiene Superman: La Atracción de Acero?", opts: ["40 m", "55 m", "70 m", "85 m"], a: 1 },
       { q: "¿Cuántos metros de longitud tiene Coaster Express?", opts: ["850 m", "1.050 m", "1.250 m", "1.450 m"], a: 2 },
       { q: "¿Qué tipo de montaña rusa es Stunt Fall?", opts: ["Madera", "Acero invertido", "Wing coaster", "Launched"], a: 1 },
-      { q: "¿Cómo se llama la nueva montaña rusa inaugurada en 2024 en Parque Warner?", opts: ["Shadows of Gotham", "Batman Arkham", "Batman Gotham City Escape", "Dark Knight"], a: 2 },
-      { q: "¿Cuántos metros de altura tiene La Venganza del Enigma?", opts: ["65 m", "80 m", "100 m", "120 m"], a: 2 },
+      { q: "¿Cómo se llama la montaña rusa que Parque Warner inauguró en 2023?", opts: ["Shadows of Gotham", "Batman Arkham", "Batman Gotham City Escape", "Dark Knight"], a: 2 },
+      { q: "¿Cuántos metros de caída tiene La Venganza del Enigma?", opts: ["65 m", "80 m", "100 m", "130 m"], a: 2 },
       { q: "¿Qué empresa fabricó Superman: La Atracción de Acero?", opts: ["Intamin", "Vekoma", "Bolliger & Mabillard", "Arrow"], a: 2 },
-      { q: "¿Cuántos metros de caída tiene Cataratas Salvajes?", opts: ["10 m", "14 m", "18 m", "22 m"], a: 2 },
-      { q: "¿Qué personaje de DC da nombre a la atracción interactiva de disparos del parque?", opts: ["Batman", "Scooby-Doo", "Flash", "Joker"], a: 1 },
-      { q: "¿Cuántos km/h alcanza Batman Gotham City Escape?", opts: ["60 km/h", "75 km/h", "90 km/h", "105 km/h"], a: 2 },
+      { q: "¿Cuántas inversiones tiene Batman Gotham City Escape?", opts: ["2", "3", "4", "5"], a: 2 },
+      { q: "¿Qué personaje da nombre a la atracción interactiva de disparos del parque?", opts: ["Batman", "Scooby-Doo", "Flash", "Joker"], a: 1 },
+      { q: "¿Cuántos km/h alcanza Batman Gotham City Escape?", opts: ["75 km/h", "90 km/h", "104 km/h", "120 km/h"], a: 2 },
       { q: "¿Qué empresa fabricó Stunt Fall?", opts: ["Intamin", "Bolliger & Mabillard", "Vekoma", "Arrow"], a: 2 },
     ],
     dificil: [
       { q: "¿Qué empresa fabricó Batman Gotham City Escape?", opts: ["Vekoma", "Intamin", "B&M", "Mack Rides"], a: 1 },
       { q: "¿En qué año se inauguró Coaster Express?", opts: ["2000", "2002", "2004", "2006"], a: 1 },
-      { q: "¿Cuántos metros de longitud tiene el recorrido de Superman: La Atracción de Acero?", opts: ["650 m", "850 m", "1.050 m", "1.250 m"], a: 1 },
-      { q: "¿Cuántas inversiones tiene Shadows of Arkham (Batman: La Fuga renovado)?", opts: ["3", "5", "6", "7"], a: 1 },
+      { q: "¿Cuántos metros de longitud tiene el recorrido de Superman: La Atracción de Acero?", opts: ["850 m", "950 m", "1.100 m", "1.250 m"], a: 2 },
+      { q: "¿Cuántas inversiones tiene Shadows of Arkham, la antigua Batman: La Fuga?", opts: ["3", "5", "6", "7"], a: 1 },
       { q: "¿Qué empresa fabricó La Venganza del Enigma?", opts: ["Intamin", "S&S Power", "Vekoma", "Zamperla"], a: 1 },
-      { q: "¿En qué año abrió Parque Warner su zona acuática?", opts: ["2002", "2004", "2006", "2008"], a: 0 },
-      { q: "¿Cuántos metros de altura tiene Shadows of Arkham?", opts: ["38 m", "45 m", "51 m", "60 m"], a: 2 },
-      { q: "¿Qué empresa fabricó Coaster Express?", opts: ["CCI / Gravity Group", "Intamin", "Vekoma", "GCI"], a: 0 },
+      { q: "¿En qué año abrió Parque Warner Beach, la zona acuática?", opts: ["2010", "2012", "2014", "2016"], a: 2 },
+      { q: "¿Cuántos metros de altura tiene Shadows of Arkham?", opts: ["25 m", "32 m", "45 m", "51 m"], a: 1 },
+      { q: "¿Qué empresa fabricó Coaster Express?", opts: ["Roller Coaster Corporation of America", "Intamin", "Vekoma", "Great Coasters International"], a: 0 },
       { q: "¿Cuántos lanzamientos tiene Batman Gotham City Escape?", opts: ["1", "2", "3", "4"], a: 2 },
-      { q: "¿Cuántos metros de altura tiene el drop principal de Coaster Express?", opts: ["22 m", "28 m", "36 m", "42 m"], a: 2 },
-      { q: "¿En qué año se renovó Batman: La Fuga para convertirse en Shadows of Arkham?", opts: ["2020", "2022", "2023", "2024"], a: 3 },
-      { q: "¿Cuántos km/h alcanza Superman: La Atracción de Acero?", opts: ["85 km/h", "100 km/h", "120 km/h", "135 km/h"], a: 2 },
-      { q: "¿Cuántos metros de longitud tiene Stunt Fall?", opts: ["350 m", "500 m", "680 m", "820 m"], a: 2 },
-      { q: "¿Cuál es la altura mínima para montar en Superman: La Atracción de Acero?", opts: ["1,20 m", "1,30 m", "1,40 m", "1,50 m"], a: 2 },
+      { q: "¿Cuántos metros de altura tiene Coaster Express?", opts: ["22 m", "28 m", "36 m", "42 m"], a: 2 },
+      { q: "¿En qué año empezó a llamarse Shadows of Arkham la antigua Batman: La Fuga?", opts: ["2020", "2022", "2023", "2024"], a: 2 },
+      { q: "¿Cuántos km/h alcanza Superman: La Atracción de Acero?", opts: ["85 km/h", "100 km/h", "120 km/h", "135 km/h"], a: 1 },
+      { q: "¿Cuántos metros de longitud tiene Stunt Fall?", opts: ["250 m", "367 m", "500 m", "680 m"], a: 1 },
+      { q: "¿Cuál es la altura mínima para montar en Superman: La Atracción de Acero?", opts: ["1,20 m", "1,32 m", "1,40 m", "1,50 m"], a: 1 },
       { q: "¿Qué empresa gestiona actualmente Parque Warner Madrid?", opts: ["Parques Reunidos", "Six Flags", "Compagnie des Alpes", "Warner Bros"], a: 0 },
     ]
   }
@@ -1645,31 +1572,34 @@ function showScreen(id) {
   void el.offsetWidth;
   el.classList.add('active');
   document.getElementById('quiz').scrollIntoView({ behavior: 'smooth' });
+  // El foco va al título de la pantalla nueva, para quien juega con teclado o con lector de pantalla
+  const titulo = el.querySelector('h2[tabindex]');
+  if (titulo) titulo.focus({ preventScroll: true });
 }
 
 // ─── SELECCIÓN PARQUE ───
 function selectPark(park, el) {
   state.park = park;
-  document.querySelectorAll('.park-card:not(.park-card--soon)').forEach(c => c.classList.remove('selected'));
-  el.classList.add('selected');
+  document.querySelectorAll('[data-park]').forEach(c => c.setAttribute('aria-pressed', c === el));
   document.getElementById('btnNextPark').disabled = false;
 }
+document.querySelectorAll('[data-park]').forEach(c => c.addEventListener('click', () => selectPark(c.dataset.park, c)));
 
 function goToDifficulty() {
   if (!state.park) return;
   document.getElementById('diffParkLabel').textContent = `${PARK_NAMES[state.park]} · Elige cuánto quieres sudar`;
   state.diff = null;
-  document.querySelectorAll('.diff-card').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('[data-diff]').forEach(c => c.setAttribute('aria-pressed', 'false'));
   document.getElementById('btnStart').disabled = true;
   showScreen('screenDiff');
 }
 
 function selectDiff(diff, el) {
   state.diff = diff;
-  document.querySelectorAll('.diff-card').forEach(c => c.classList.remove('selected'));
-  el.classList.add('selected');
+  document.querySelectorAll('[data-diff]').forEach(c => c.setAttribute('aria-pressed', c === el));
   document.getElementById('btnStart').disabled = false;
 }
+document.querySelectorAll('[data-diff]').forEach(c => c.addEventListener('click', () => selectDiff(c.dataset.diff, c)));
 
 // ─── QUIZ ───
 function shuffle(arr) {
@@ -1698,15 +1628,16 @@ function renderQ() {
 
   document.getElementById('qNum').textContent = `Pregunta ${idx + 1} de ${total}`;
   document.getElementById('qText').textContent = q.q;
-  document.getElementById('progressFill').style.width = `${(idx / total) * 100}%`;
+  document.getElementById('progressFill').style.width = `${((idx + 1) / total) * 100}%`;
 
   const letters = ['A', 'B', 'C', 'D'];
   const grid = document.getElementById('optGrid');
   grid.innerHTML = '';
   q.opts.forEach((opt, i) => {
     const btn = document.createElement('button');
+    btn.type = 'button';
     btn.className = 'opt-btn';
-    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span>${opt}`;
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${opt}</span>`;
     btn.onclick = () => answer(i);
     grid.appendChild(btn);
   });
@@ -1714,6 +1645,8 @@ function renderQ() {
   const fb = document.getElementById('feedbackBar');
   fb.className = 'feedback-bar';
   fb.textContent = '';
+  document.getElementById('avisoTiempo').textContent = '';
+  document.getElementById('qText').focus({ preventScroll: true });
 
   startTimer();
 }
@@ -1725,6 +1658,7 @@ function startTimer() {
   state.timer = setInterval(() => {
     state.timeLeft--;
     updateTimer(state.timeLeft);
+    if (state.timeLeft === 10) document.getElementById('avisoTiempo').textContent = 'Quedan 10 segundos';
     if (state.timeLeft <= 0) { stopTimer(); timeout(); }
   }, 1000);
 }
@@ -1745,7 +1679,7 @@ function timeout() {
   disableOpts();
   document.querySelectorAll('.opt-btn')[q.a].classList.add('correct');
   state.answers.push({ q: q.q, correct: false, correctAns: q.opts[q.a], userAns: '⏱ Tiempo agotado' });
-  showFeedback(false, `⏱ Tiempo agotado — Correcto: ${q.opts[q.a]}`);
+  showFeedback(false, `⏱ Tiempo agotado. Era: ${q.opts[q.a]}`);
   setTimeout(next, 2000);
 }
 
@@ -1759,7 +1693,7 @@ function answer(chosen) {
   btns[q.a].classList.add('correct');
   if (!ok) btns[chosen].classList.add('wrong');
   state.answers.push({ q: q.q, correct: ok, correctAns: q.opts[q.a], userAns: q.opts[chosen] });
-  showFeedback(ok, ok ? '✓ ¡Correcto!' : `✗ Incorrecto — Correcto: ${q.opts[q.a]}`);
+  showFeedback(ok, ok ? '✓ ¡Correcto!' : `✗ Incorrecto. Era: ${q.opts[q.a]}`);
   setTimeout(next, 1800);
 }
 
@@ -1788,8 +1722,9 @@ function showResult() {
   document.getElementById('rBig').textContent = state.score;
   document.getElementById('rTotal').textContent = `de ${total}`;
 
+  document.getElementById('resultArc').style.strokeDashoffset = 408;
   let title, sub;
-  if (pct >= 0.9)      { title = '¡Eres un experto!';       sub = 'Conoces Terra Mítica mejor que los propios empleados.'; }
+  if (pct >= 0.9)      { title = '¡Eres un experto!';       sub = `Conoces ${PARK_NAMES[state.park]} mejor que los propios empleados.`; }
   else if (pct >= 0.7) { title = '¡Muy bien!';              sub = 'Gran puntuación. Claramente eres un apasionado del parque.'; }
   else if (pct >= 0.5) { title = 'Buen intento';            sub = 'Tienes buena base. Con algo más de práctica llegarás arriba.'; }
   else if (pct >= 0.3) { title = 'Queda camino por andar';  sub = 'Sigue visitando el parque y repite el quiz. ¡Tú puedes!'; }
@@ -1800,7 +1735,7 @@ function showResult() {
 
   document.getElementById('answersList').innerHTML = state.answers.map(a =>
     `<div class="ans-item">
-      <span class="ans-icon">${a.correct ? '✅' : '❌'}</span>
+      <span class="ans-icon" role="img" aria-label="${a.correct ? 'Acertada' : 'Fallada'}">${a.correct ? '✅' : '❌'}</span>
       <div>
         <div class="ans-q">${a.q}</div>
         <div class="ans-a">${a.correct ? a.correctAns : `Tu respuesta: ${a.userAns} · Correcto: ${a.correctAns}`}</div>
@@ -1830,6 +1765,7 @@ function generateIGImage(park, score, total) {
   const canvas = document.getElementById('igCanvas');
   const ctx = canvas.getContext('2d');
   const W = 360, H = 640;
+  ctx.setTransform(3, 0, 0, 3, 0, 0); // se dibuja a 1080 × 1920, el tamaño de las historias
 
   // Fondo
   const bg = ctx.createLinearGradient(0, 0, W, H);
@@ -1854,11 +1790,12 @@ function generateIGImage(park, score, total) {
   ctx.font = 'bold 12px sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('ENTRE DIOSES Y ATRACCIONES', W/2, 50);
-  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  ctx.fillStyle = 'rgba(255,255,255,0.6)';
   ctx.font = '10px sans-serif';
-  ctx.fillText('entrediosesyatracciones.com', W/2, 68);
+  ctx.fillText('quiz-entrediosesyatracciones.web.app', W/2, 68);
 
   // Emoji trofeo
+  ctx.fillStyle = '#FFFFFF';
   ctx.font = '68px serif';
   ctx.fillText(score / total >= 0.9 ? '🏆' : score / total >= 0.7 ? '🥈' : '🎯', W/2, 192);
 
@@ -1898,14 +1835,14 @@ function generateIGImage(park, score, total) {
   ctx.fillText('¿Puedes superarme?', W/2, 470);
   ctx.fillStyle = 'rgba(255,255,255,0.6)';
   ctx.font = '11px sans-serif';
-  ctx.fillText('entrediosesyatracciones.com', W/2, 490);
-  ctx.fillStyle = '#C13584';
+  ctx.fillText('quiz-entrediosesyatracciones.web.app', W/2, 490);
+  ctx.fillStyle = '#F472B6';
   ctx.font = 'bold 12px sans-serif';
   ctx.fillText('@entrediosesyatracciones', W/2, 512);
 
   // Fecha
   const d = new Date();
-  ctx.fillStyle = 'rgba(255,255,255,0.18)';
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
   ctx.font = '10px sans-serif';
   ctx.fillText(`${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`, W/2, 600);
 }
@@ -1936,18 +1873,6 @@ function openInstagramStories() {
   }
 }
 
-function filterGallery(park, btn) {
-  document.querySelectorAll('.gallery-filter').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  document.querySelectorAll('.gallery-item').forEach(item => {
-    if (park === 'all' || item.dataset.park === park) {
-      item.style.display = 'block';
-    } else {
-      item.style.display = 'none';
-    }
-  });
-}
-
 </script>
 
 <!-- ═══ ABOUT SECTION ═══ -->
@@ -1961,7 +1886,7 @@ function filterGallery(park, btn) {
     </div>
     <div class="about-stats">
       <div class="stat-card">
-        <div class="stat-num">4</div>
+        <div class="stat-num">2</div>
         <div class="stat-label">Parques</div>
       </div>
       <div class="stat-card">
@@ -1969,13 +1894,15 @@ function filterGallery(park, btn) {
         <div class="stat-label">Dificultades</div>
       </div>
       <div class="stat-card">
-        <div class="stat-num">∞</div>
-        <div class="stat-label">Eventos</div>
+        <div class="stat-num">70</div>
+        <div class="stat-label">Preguntas</div>
       </div>
     </div>
   </div>
 </section>
 
+
+</main>
 
 <!-- ═══ FOOTER ═══ -->
 <footer class="site-footer">
@@ -1987,25 +1914,28 @@ function filterGallery(park, btn) {
     <div class="footer-social">
       <p class="footer-social-label">Síguenos</p>
       <div class="social-links">
-        <a href="#" class="social-btn-link" id="linkIG" title="Instagram">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+        <a href="https://www.instagram.com/entrediosesyatracciones/" class="social-btn-link" target="_blank" rel="noopener">
+          <svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
           Instagram
         </a>
-        <a href="#" class="social-btn-link" id="linkTT" title="TikTok">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.17 8.17 0 004.78 1.52V6.76a4.85 4.85 0 01-1.01-.07z"/></svg>
+        <a href="https://www.tiktok.com/@entrediosesyatracciones" class="social-btn-link" target="_blank" rel="noopener">
+          <svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.17 8.17 0 004.78 1.52V6.76a4.85 4.85 0 01-1.01-.07z"/></svg>
           TikTok
-        </a>
-        <a href="#" class="social-btn-link" id="linkYT" title="YouTube">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M23.495 6.205a3.007 3.007 0 00-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 00.527 6.205a31.247 31.247 0 00-.522 5.805 31.247 31.247 0 00.522 5.783 3.007 3.007 0 002.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 002.088-2.088 31.247 31.247 0 00.5-5.783 31.247 31.247 0 00-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"/></svg>
-          YouTube
         </a>
       </div>
     </div>
   </div>
   <div class="footer-bottom">
-    <p>© 2026 Entre Dioses y Atracciones · Hecho con ❤️ para los fans de los parques españoles por <a href="https://marcosmartinezdev.com/" style="color:rgba(255,255,255,.75)">Marcos Martínez</a></p>
+    <p>© 2026 Entre Dioses y Atracciones · Hecho con ❤️ para los fans de los parques españoles por <a href="https://marcosmartinezdev.com/">Marcos Martínez</a></p>
+    <p class="footer-links"><a href="politica.html">Privacidad y cookies</a> · <button type="button" id="btnCookies">Cambiar mis cookies</button></p>
   </div>
 </footer>
-<script>document.querySelectorAll("footer, .site-footer, .game-footer").forEach(f => f.innerHTML += ' · <a href="politica.html" style="color:var(--text-dimmer);text-decoration:none;">Privacidad y cookies</a>')</script>
+<script>
+// Vuelve a abrir el aviso de Cookiebot, para cambiar de idea cuando se quiera
+document.getElementById('btnCookies').addEventListener('click', () => {
+  if (window.Cookiebot && window.Cookiebot.renew) window.Cookiebot.renew();
+  else location.href = 'politica.html#cookies';
+});
+</script>
 </body>
 </html>
