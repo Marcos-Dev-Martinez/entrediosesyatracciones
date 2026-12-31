@@ -4,8 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Política de Privacidad y Aviso Legal — Entre Dioses y Atracciones</title>
-  <!-- Cookiebot -->
-  <script id="Cookiebot" src="https://consent.cookiebot.com/uc.js" data-cbid="126779b7-8a62-4154-903a-b8de511d8729" data-blockingmode="auto" type="text/javascript"></script>
   <style>
     @font-face { font-family: 'Syne'; font-weight: 700; font-display: swap; src: url(/fonts/syne-700.woff2) format('woff2'); }
     @font-face { font-family: 'Syne'; font-weight: 800; font-display: swap; src: url(/fonts/syne-800.woff2) format('woff2'); }
@@ -127,7 +125,6 @@
     ul { margin: 8px 0 12px 20px; color: var(--text-dim); }
     ul li { margin-bottom: 6px; }
     a { color: var(--blue); }
-    .enlace { background: none; border: none; padding: 0; font: inherit; color: var(--blue); text-decoration: underline; cursor: pointer; }
     :focus-visible { outline: 3px solid #93C5FD; outline-offset: 3px; }
     .highlight {
       background: var(--bg2);
@@ -246,28 +243,28 @@
 
     <h3>Qué datos se recogen y para qué</h3>
     <ul>
-      <li><strong>Datos de navegación:</strong> dirección IP, navegador, páginas visitadas, tiempo de sesión. Se usan para estadísticas anónimas mediante Google Analytics 4 y Microsoft Clarity.</li>
+      <li><strong>Sin estadísticas ni publicidad:</strong> esta web no mide tus visitas, no lleva píxeles de redes sociales y no te sigue por otras páginas.</li>
+      <li><strong>Datos técnicos de conexión:</strong> la web está alojada en Firebase Hosting (Google), que recibe tu dirección IP y los datos básicos de tu navegador para poder enviarte la página y protegerla de ataques. El Coasterle carga además sus letras, el código de la base de datos y las fotos del ranking desde otros servidores de Google, que reciben esos mismos datos.</li>
       <li><strong>Cuenta de Google (opcional):</strong> si el usuario inicia sesión en el Coasterle con su cuenta de Google, se almacena el identificador de usuario, nombre y foto de perfil en Firebase (Google) únicamente para mostrar el ranking y la racha de juego. En el ranking del día, que es público, salen tu primer nombre y tu foto.</li>
       <li><strong>Partidas del Coasterle sin cuenta:</strong> al terminar, el resultado del día (si has acertado, en cuántos intentos, la cuadrícula de colores y tu racha) se guarda en Firebase con un identificador al azar creado en tu navegador. En el ranking público sales como «Anónimo», sin foto. No se te pide ningún dato para jugar.</li>
       <li><strong>Quiz de parques:</strong> no guarda ni envía nada de tu partida. La imagen para compartir se crea en tu propio dispositivo.</li>
-      <li><strong>Datos de comportamiento:</strong> Meta Pixel y TikTok Pixel registran visitas y acciones en la web con fines estadísticos y de medición de audiencias.</li>
     </ul>
 
     <h3>Base legal del tratamiento</h3>
     <ul>
-      <li>Consentimiento del usuario (art. 6.1.a RGPD) para cookies analíticas y de marketing.</li>
+      <li>Consentimiento del usuario (art. 6.1.a RGPD) para iniciar sesión con Google en el Coasterle.</li>
       <li>Interés legítimo (art. 6.1.f RGPD) para el mantenimiento del juego y la seguridad del sitio.</li>
     </ul>
 
     <h3>Transferencias internacionales</h3>
-    <p>Algunos proveedores (Google, Meta, Microsoft, TikTok) pueden transferir datos fuera del Espacio Económico Europeo. Estas transferencias se realizan bajo las garantías adecuadas establecidas por el RGPD (cláusulas contractuales tipo o decisiones de adecuación).</p>
+    <p>Google, que aloja la web y la base de datos del Coasterle, puede transferir datos fuera del Espacio Económico Europeo. Estas transferencias se realizan bajo las garantías adecuadas establecidas por el RGPD (cláusulas contractuales tipo o decisiones de adecuación).</p>
 
     <h3>Conservación de datos</h3>
-    <p>Los datos de navegación se conservan durante el período estrictamente necesario para cumplir la finalidad para la que se recogieron, con un máximo de 26 meses para Google Analytics. Los datos de cuenta de Google se conservan mientras el usuario mantenga su registro activo. Los resultados del Coasterle se conservan mientras el juego esté en marcha; si quieres que borremos los tuyos, escríbenos.</p>
+    <p>Los datos de cuenta de Google se conservan mientras el usuario mantenga su registro activo. Los resultados del Coasterle se conservan mientras el juego esté en marcha; si quieres que borremos los tuyos, escríbenos.</p>
 
     <h3>Menores de edad</h3>
     <p>Este sitio trata sobre parques de atracciones y puede resultar atractivo para menores. Conforme al <strong>artículo 7 de la Ley Orgánica 3/2018 (LOPDGDD)</strong>, el tratamiento de datos de menores de <strong>14 años</strong> basado en el consentimiento requiere la autorización de sus padres o tutores.</p>
-    <p>Si eres menor de 14 años, no inicies sesión con una cuenta de Google ni aceptes las cookies analíticas o de marketing sin el permiso de un adulto responsable. Puedes jugar igualmente sin identificarte: en el Coasterle tu resultado aparece en el ranking como «Anónimo», sin nombre ni foto, y el quiz no guarda nada.</p>
+    <p>Si eres menor de 14 años, no inicies sesión con una cuenta de Google sin el permiso de un adulto responsable. Puedes jugar igualmente sin identificarte: en el Coasterle tu resultado aparece en el ranking como «Anónimo», sin nombre ni foto, y el quiz no guarda nada.</p>
     <p>Si detectamos que se han recogido datos de un menor de 14 años sin autorización, se eliminarán. Si eres madre, padre o tutor y crees que ha ocurrido, escríbenos al correo del apartado de contacto y lo resolveremos.</p>
 
     <h3>Seguridad de los datos</h3>
@@ -277,14 +274,15 @@
   <!-- 3. COOKIES -->
   <section id="cookies">
     <h2>3. Política de Cookies</h2>
-    <p>Una cookie es un fichero que se descarga en el dispositivo del usuario al acceder a un sitio web. Este sitio web utiliza cookies propias y de terceros. El usuario puede configurar su navegador para rechazar o eliminar las cookies, aunque esto puede afectar al funcionamiento del sitio.</p>
+    <p>Una cookie es un fichero que una web guarda en tu dispositivo. <strong>Esta web no usa cookies de estadísticas ni de publicidad</strong>, y por eso no te sale ningún aviso pidiendo permiso.</p>
+    <p>El quiz no guarda nada en tu dispositivo. El Coasterle sí guarda lo que necesita para funcionar, en el almacenamiento del navegador:</p>
 
-    <h3>Tipos de cookies utilizadas</h3>
-    <div class="tabla-scroll" role="region" aria-label="Tabla de cookies utilizadas" tabindex="0">
+    <h3>Qué se guarda en tu dispositivo</h3>
+    <div class="tabla-scroll" role="region" aria-label="Tabla de lo que se guarda en tu dispositivo" tabindex="0">
 <table class="cookie-table">
       <thead>
         <tr>
-          <th>Cookie</th>
+          <th>Nombre</th>
           <th>Proveedor</th>
           <th>Tipo</th>
           <th>Finalidad</th>
@@ -293,57 +291,15 @@
       </thead>
       <tbody>
         <tr>
-          <td>CookieConsent</td>
-          <td>Cookiebot</td>
-          <td>Necesaria</td>
-          <td>Almacena el consentimiento de cookies del usuario</td>
-          <td>1 año</td>
-        </tr>
-        <tr>
-          <td>_ga, _ga_*</td>
-          <td>Google Analytics</td>
-          <td>Analítica</td>
-          <td>Estadísticas de uso del sitio web</td>
-          <td>2 años</td>
-        </tr>
-        <tr>
-          <td>_gtm*</td>
-          <td>Google Tag Manager</td>
-          <td>Analítica</td>
-          <td>Gestión de etiquetas y scripts</td>
-          <td>Sesión</td>
-        </tr>
-        <tr>
-          <td>_fbp</td>
-          <td>Meta (Facebook/Instagram)</td>
-          <td>Marketing</td>
-          <td>Seguimiento de conversiones y audiencias</td>
-          <td>3 meses</td>
-        </tr>
-        <tr>
-          <td>_ttp</td>
-          <td>TikTok</td>
-          <td>Marketing</td>
-          <td>Seguimiento de conversiones y audiencias</td>
-          <td>13 meses</td>
-        </tr>
-        <tr>
-          <td>_clck, _clsk</td>
-          <td>Microsoft Clarity</td>
-          <td>Analítica</td>
-          <td>Grabaciones de sesión y mapas de calor</td>
-          <td>1 año</td>
-        </tr>
-        <tr>
-          <td>firebase_*</td>
+          <td>firebase*</td>
           <td>Google Firebase</td>
           <td>Funcional</td>
-          <td>Autenticación y almacenamiento del juego</td>
-          <td>Sesión / persistente</td>
+          <td>Mantener tu sesión abierta si entras en el Coasterle con tu cuenta de Google</td>
+          <td>Hasta que cierres la sesión o borres los datos del navegador</td>
         </tr>
         <tr>
           <td>coasterle_uid, coasterle_streak, coasterle_played_*</td>
-          <td>Propia (almacenamiento del navegador)</td>
+          <td>Propia</td>
           <td>Funcional</td>
           <td>Identificador al azar, racha y si ya has jugado hoy al Coasterle</td>
           <td>Hasta que borres los datos del navegador</td>
@@ -352,8 +308,8 @@
     </table>
 </div>
 
-    <h3>Cómo gestionar las cookies</h3>
-    <p>Puedes retirar o modificar tu consentimiento en cualquier momento <button type="button" id="btnCookies" class="enlace">desde aquí</button>, con el botón «Cambiar mis cookies» del pie de la portada, o configurando tu navegador:</p>
+    <h3>Cómo borrarlo</h3>
+    <p>Hasta diciembre de 2026 esta web usaba Google Analytics. Si la visitaste antes, puede que tu navegador conserve las cookies <strong>_ga</strong>: ya no se usan y puedes borrarlas. Tanto eso como lo que guarda el Coasterle se quita desde los ajustes de tu navegador:</p>
     <ul>
       <li><a href="https://support.google.com/chrome/answer/95647" target="_blank" rel="noopener">Google Chrome</a></li>
       <li><a href="https://support.mozilla.org/es/kb/habilitar-y-deshabilitar-cookies-sitios-web-rastrear-preferencias" target="_blank" rel="noopener">Mozilla Firefox</a></li>
@@ -395,7 +351,6 @@
 </footer>
 
 <script>
-  document.getElementById('btnCookies').addEventListener('click', function () { if (window.Cookiebot && window.Cookiebot.renew) window.Cookiebot.renew(); });
   (function(){try{var y=document.getElementById('year');if(y)y.textContent=new Date().getFullYear();}catch(e){}})();
 </script>
 </body>
